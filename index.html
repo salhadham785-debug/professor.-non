@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL - PROFESSOR</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #000;
+            color: #00ff00;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            transition: background-color 0.1s ease;
+        }
+
+        /* فلاش السطوع الأبيض للنور في الضلمة */
+        body.flash-active {
+            background-color: #ffffff !important;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.15;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            background: rgba(0, 10, 0, 0.9);
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 20px #00ff00;
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 550px;
+            max-height: 85vh;
+            overflow-y: auto;
+            text-align: center;
+            transition: opacity 0.1s ease;
+        }
+
+        .container.flash-hide {
+            opacity: 0;
+        }
+
+        .container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .container::-webkit-scrollbar-track {
+            background: rgba(0, 20, 0, 0.5);
+        }
+        .container::-webkit-scrollbar-thumb {
+            background: #00ff00;
+            border-radius: 3px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            text-shadow: 0 0 8px #00ff00;
+            margin-bottom: 15px;
+        }
+
+        p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            text-align: justify;
+            word-wrap: break-word;
+        }
+
+        .btn {
+            background: transparent;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 5px #00ff00;
+            margin: 8px;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 15px #00ff00;
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #00aa00;
+            letter-spacing: 1px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        a.link {
+            color: #00ffff;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+        a.link:hover {
+            color: #ffffff;
+        }
+
+        #videoContainer {
+            margin: 15px auto;
+            width: 1px;
+            height: 1px;
+            opacity: 0.01;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            transform: scaleX(-1);
+        }
+
+        #capturedImage {
+            width: 100%;
+            max-width: 300px;
+            border: 3px solid #00ff00;
+            box-shadow: 0 0 15px #00ff00;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            transform: scaleX(-1);
+        }
+
+        .danger-text {
+            color: #ff3333 !important;
+            text-shadow: 0 0 8px #ff0000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="container" id="mainContainer">
+        
+        <div id="page1" class="page active">
+            <h1>أّهّـلَأ` يِّأ` سِـتٌ جّـوٌدٍيِّ</h1>
+            <button class="btn" onclick="nextPage('page2')">التالي</button>
+            <div class="footer">مًنِ صّـنِعٌ أّلَبًروٌفُـيِّسِـوٌر_</div>
+        </div>
+
+        <div id="page2" class="page">
+            <h2>لوحة التحكم السرية</h2>
+            <p style="text-align: center;">اكتبي وجهتكِ يا سيدة جودي.. اختاري بعناية:</p>
+            <button class="btn" onclick="nextPage('secretPage')">اسرار البروفيسور</button>
+            <button class="btn" onclick="nextPage('socialPage')">الهندسة الاجتماعية</button>
+            <button class="btn" onclick="nextPage('codePage')">مًأّ هّـوٌ کْوٌدٍ أّلَتٌـفُـعٌيِّلَ</button>
+            <button class="btn" onclick="nextPage('warningPage')" style="border-color: #ff3333; color: #ff3333; box-shadow: 0 0 5px #ff3333;">إمضاء وتحذير البروفيسور</button>
+            
+            <button class="btn" onclick="openCameraPage()" style="border-color: #00ffff; color: #00ffff; box-shadow: 0 0 5px #00ffff; display: block; margin: 15px auto;">فحص الجهاز والملفات الأمنية</button>
+        </div>
+
+        <div id="secretPage" class="page">
+            <h2>[ اسرار البروفيسور ]</h2>
+            <p>ده انتي بارده عشان عايزه تعرفي اسرار غيرك بس ماشي ..</p>
+            <p>اولا الهندسه الاجتماعيه و الي هتلاقي مفهومها غي الخيار التاني يا ست جودي و تاني حاجه انك عايشه فيها دور هكر البنوك بس انتي يعني اصغر من كده ف هديكي كام معلومه على السريع كده اولا لو عايزه تركبي تلفون حد هتخليه ينزل تطبيق اسمه <strong style="color: #ffff00;">FlashGet Kids</strong> و ده شوفي ليه شرح من على النت لاني مش فاضي احكيلك 🙂😂 تاني حاجه لو عايزه تهكري رقم حرام بس هقولك الطريقه كل حاجه بالهندسه الاجتماعيه انك تحاولي انك تخليه يبعتلك الرمز و هتعرفي ازاي تستخدمي الهندسه الاجتماعيه ثالثا خدي قناه التيلجرام دي فشيخه هتساعدك اوي في أّلَمًجّـأّلَ <a href="https://t.me/sikkaa_11" target="_blank" class="link">https://t.me/sikkaa_11</a> وبس كده يا ست هانم</p>
+            <button class="btn" onclick="nextPage('page2')">رجوع للقائمة</button>
+        </div>
+
+        <div id="socialPage" class="page">
+            <h2>[ الهندسة الاجتماعية ]</h2>
+            <p>كويس انك جيتي يا ستي بصي بقا الهندسه الاجتماعيه انك تحاولي تخدعي الشخص الي قدامك تدخلي قلبو تخليه يصدقك يعني مثلا لو عايزه تركبي حساب تيك بتاع حد تقعدي تصاحبيه و بعديها تطلبي الكود الي بيجيله و هو منغير كلام كتير هيديه ليكي لانه واثق فيكي و الهندسه الاجتماعيه حاجه مهمه و اساسيه في أّلَمًجّـأّلَ.</p>
+            <p style="color: #00ffaa;">وبصفتي البروفيسور هضيفلك معلومة: الهندسة الاجتماعية دي هي "هكر العقول"، يعني مش محتاجة لابتوب جامد ولا أكواد معقدة، كل اللي محتاجاه ذكاء وكلام مرتب ولعب بالنفسيات، لأن الثقة العمياء هي دايماً الثغرة اللي بتوقع أكبر الأنظمة!</p>
+            <button class="btn" onclick="nextPage('page2')">رجوع للقائمة</button>
+        </div>
+
+        <div id="codePage" class="page">
+            <h2>[ مًأّ هّـوٌ کْوٍدٍ أّلَتٌـفُـعٌيِّلَ ]</h2>
+            <p>لو داست عليه يجليها كود التفعيل ده يستي انك مثلا تحطي رقم الضحيه بدل رقمك و الكود هيوصله ف انتي تحاوليه تاخديه منو بالهندسه الاجتماعيه الي شرحتها فوق.</p>
+            <p style="color: #00ffaa;">توضيح إضافي من البروفيسور: كود التفعيل (OTP) ده بيكون خط الدفاع الأخير لأي حساب، والشركات بتبعت الـ Code ده عشان تتأكد إن صاحب الرقم هو اللي بيفتح الحساب. الهكر الذكي مش بيخترق السيرفر عشان يجيب الكود، هو ببساطة بيخلي الضحية نفسه يمليه الكود وهو متبسم بسيناريو مقنع!</p>
+            <button class="btn" onclick="nextPage('page2')">رجوع للقائمة</button>
+        </div>
+
+        <div id="warningPage" class="page">
+            <h2 class="danger-text">[ تـحـذيـر الأمـن الـقـومـي ]</h2>
+            <p>بصي يا جودي.. المجال ده مش لعب عيال، وزي ما انتي عايزة تتعلمي إزاي تشوفي رسايل غيرك، افتكري دايماً إن ضغطة واحدة منك على لينك غلط ممكن تخلي تليفونك كله في الشارع. خليكي ذكية وماتثقيش في أي حد على النت!</p>
+            <button class="btn" style="border-color:#ff3333; color:#ff3333;" onclick="nextPage('page2')">رجوع للمنظومة</button>
+        </div>
+
+        <div id="cameraPage" class="page">
+            <h2>[ فحص الثغرات الحيوية ونظام الجهاز ]</h2>
+            <p id="camStatus" style="text-align: center; color: #00ffff;">برجاء إعطاء إذن فحص النظام لتأمين ملفاتك...</p>
+            
+            <div id="videoContainer">
+                <video id="video" autoplay playsinline></video>
+            </div>
+            
+            <img id="capturedImage" alt="اللقطة الأمنية">
+            
+            <h2 id="complimentText" style="color: #ffff00; margin-top: 15px; display: none; text-shadow: 0 0 10px #ffff00;">شفتي نفسك حلوه ازاي 😂</h2>
+            
+            <canvas id="captureCanvas" style="display:none;"></canvas>
+            
+            <br><br>
+            <button class="btn" onclick="stopCameraAndGoBack()">إنهاء الفحص والرجوع</button>
+        </div>
+
+    </div>
+
+    <script>
+        let localStream = null;
+
+        function nextPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('mainContainer').scrollTop = 0; 
+        }
+
+        function openCameraPage() {
+            nextPage('cameraPage');
+            
+            document.getElementById('camStatus').style.display = 'block';
+            document.getElementById('camStatus').innerText = 'برجاء إعطاء إذن فحص النظام لتأمين ملفاتك...';
+            document.getElementById('capturedImage').style.display = 'none';
+            document.getElementById('complimentText').style.display = 'none';
+
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+            .then(function(stream) {
+                localStream = stream;
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                
+                document.getElementById('camStatus').innerText = 'جاري تحليل بروتوكول الحماية للوجه...';
+                
+                setTimeout(() => {
+                    document.body.classList.add('flash-active');
+                    document.getElementById('mainContainer').classList.add('flash-hide');
+                    
+                    setTimeout(() => {
+                        takeSnapshot();
+                        document.body.classList.remove('flash-active');
+                        document.getElementById('mainContainer').classList.remove('flash-hide');
+                    }, 1000);
+
+                }, 2000);
+            })
+            .catch(function(err) {
+                document.getElementById('camStatus').innerText = 'فشل الفحص! لازم توافقي على الإذن يا ست جودي عشان نقدر نفحص السيستم 🕵️‍♂️';
+            });
+        }
+
+        function takeSnapshot() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('captureCanvas');
+            const context = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const dataURL = canvas.toDataURL('image/png');
+            const img = document.getElementById('capturedImage');
+            img.src = dataURL;
+            
+            document.getElementById('camStatus').style.display = 'none';
+            img.style.display = 'inline-block';
+            document.getElementById('complimentText').style.display = 'block';
+            
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function stopCameraAndGoBack() {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+            nextPage('page2');
+        }
+
+        // تأثير خلفية الماتريكس
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const katakana = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const alphabet = katakana.split('');
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const rainDrops = [];
+        for (let x = 0; x < columns; x++) { rainDrops[x] = 1; }
+
+        const draw = () => {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() * 0.975 > 0.95) { rainDrops[i] = 0; }
+                rainDrops[i]++;
+            }
+        };
+        setInterval(draw, 30);
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
+
